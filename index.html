@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>订单号登记系统</title>
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --danger: #dc2626;
+      --success: #059669;
+      --warning: #d97706;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .header {
+      margin-bottom: 18px;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .card h2 {
+      margin: 0 0 18px;
+      font-size: 24px;
+    }
+
+    form .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 16px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      align-items: end;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .toolbar input {
+      max-width: 280px;
+    }
+
+    .status {
+      font-size: 14px;
+      margin-top: 10px;
+      min-height: 20px;
+    }
+
+    .status.success { color: var(--success); }
+    .status.error { color: var(--danger); }
+    .status.info { color: var(--warning); }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      background: white;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 8px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 13px;
+    }
+
+    th {
+      background: #f9fafb;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tr:hover td {
+      background: #fcfcfd;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-small {
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .btn-edit {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .btn-delete {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .pill {
+      display: inline-block;
+      background: #eef2ff;
+      color: #4338ca;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 720px) {
+      form .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .container {
+        padding: 14px;
+      }
+
+      .card {
+        padding: 16px;
+      }
+
+      .header h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>订单号登记系统</h1>
+      <p>员工打开同一个网址登记订单号，所有人都会看到最新数据，避免重复使用订单号。</p>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <h2 id="formTitle">新增订单号登记</h2>
+
+        <form id="orderForm">
+          <div class="form-grid">
+            <div>
+              <label for="orderCode">订单号</label>
+              <input id="orderCode" name="orderCode" placeholder="例如：J26-5ABC001" required />
+            </div>
+
+            <div>
+              <label for="customerName">客户名称</label>
+              <input id="customerName" name="customerName" placeholder="例如：ABC" />
+            </div>
+
+            <div class="full">
+              <label for="remarks">备注</label>
+              <textarea id="remarks" name="remarks" placeholder="可选"></textarea>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn-primary" id="submitBtn">保存登记</button>
+            <button type="button" class="btn-secondary" id="resetBtn">重置</button>
+          </div>
+
+          <div id="formStatus" class="status"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>订单号列表</h2>
+
+        <div class="toolbar">
+          <div>
+            <label for="searchKeyword">搜索</label>
+            <input id="searchKeyword" placeholder="搜索订单号 / 客户名称 / 备注" />
+          </div>
+
+          <div style="margin-left:auto;">
+            <label>&nbsp;</label>
+            <span class="pill" id="recordCount">0 条</span>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>订单号</th>
+                <th>客户名称</th>
+                <th>备注</th>
+                <th>登记时间</th>
+                <th>更新时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="recordsBody">
+              <tr><td colspan="6">加载中...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { db } from './firebase-config.js';
+    import {
+      collection,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      onSnapshot,
+      serverTimestamp,
+      query,
+      orderBy,
+      getDocs
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    const ordersRef = collection(db, 'order_registers');
+
+    const form = document.getElementById('orderForm');
+    const formTitle = document.getElementById('formTitle');
+    const submitBtn = document.getElementById('submitBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const formStatus = document.getElementById('formStatus');
+    const recordsBody = document.getElementById('recordsBody');
+    const recordCount = document.getElementById('recordCount');
+    const searchKeyword = document.getElementById('searchKeyword');
+
+    let editingId = null;
+    let allRecords = [];
+
+    function setStatus(message, type = 'success') {
+      formStatus.className = 'status ' + type;
+      formStatus.textContent = message;
+    }
+
+    function resetForm() {
+      form.reset();
+      editingId = null;
+      formTitle.textContent = '新增订单号登记';
+      submitBtn.textContent = '保存登记';
+      formStatus.textContent = '';
+      formStatus.className = 'status';
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function formatTime(ts) {
+      if (!ts || !ts.seconds) return '';
+      return new Date(ts.seconds * 1000).toLocaleString();
+    }
+
+    function normalizeOrderCode(value) {
+      return (value || '').trim().toUpperCase();
+    }
+
+    function fillForm(record) {
+      form.orderCode.value = record.orderCode || '';
+      form.customerName.value = record.customerName || '';
+      form.remarks.value = record.remarks || '';
+
+      editingId = record.id;
+      formTitle.textContent = '编辑订单号登记';
+      submitBtn.textContent = '更新登记';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setStatus('正在编辑：' + record.orderCode, 'info');
+    }
+
+    function renderTable() {
+      const keyword = (searchKeyword.value || '').trim().toLowerCase();
+
+      const filtered = allRecords.filter(item => {
+        if (!keyword) return true;
+        return (
+          (item.orderCode || '').toLowerCase().includes(keyword) ||
+          (item.customerName || '').toLowerCase().includes(keyword) ||
+          (item.remarks || '').toLowerCase().includes(keyword)
+        );
+      });
+
+      recordCount.textContent = `${filtered.length} 条`;
+
+      if (!filtered.length) {
+        recordsBody.innerHTML = '<tr><td colspan="6">暂无记录</td></tr>';
+        return;
+      }
+
+      recordsBody.innerHTML = filtered.map(item => `
+        <tr>
+          <td>${escapeHtml(item.orderCode)}</td>
+          <td>${escapeHtml(item.customerName || '')}</td>
+          <td>${escapeHtml(item.remarks || '')}</td>
+          <td>${escapeHtml(formatTime(item.createdAt))}</td>
+          <td>${escapeHtml(formatTime(item.updatedAt))}</td>
+          <td>
+            <div class="row-actions">
+              <button type="button" class="btn-small btn-edit" data-edit="${item.id}">编辑</button>
+              <button type="button" class="btn-small btn-delete" data-delete="${item.id}">删除</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      recordsBody.querySelectorAll('[data-edit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = allRecords.find(r => r.id === btn.dataset.edit);
+          if (target) fillForm(target);
+        });
+      });
+
+      recordsBody.querySelectorAll('[data-delete]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('确认删除这条记录吗？')) return;
+          try {
+            await deleteDoc(doc(db, 'order_registers', btn.dataset.delete));
+            setStatus('删除成功');
+            if (editingId === btn.dataset.delete) resetForm();
+          } catch (err) {
+            setStatus('删除失败：' + err.message, 'error');
+          }
+        });
+      });
+    }
+
+    async function isDuplicateOrderCode(orderCode, currentId = null) {
+      const snapshot = await getDocs(ordersRef);
+      const target = normalizeOrderCode(orderCode);
+
+      return snapshot.docs.some(d => {
+        if (currentId && d.id === currentId) return false;
+        const data = d.data();
+        return normalizeOrderCode(data.orderCode) === target;
+      });
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const orderCode = normalizeOrderCode(form.orderCode.value);
+      const customerName = form.customerName.value.trim();
+      const remarks = form.remarks.value.trim();
+
+      if (!orderCode) {
+        setStatus('请输入订单号', 'error');
+        return;
+      }
+
+      try {
+        const duplicated = await isDuplicateOrderCode(orderCode, editingId);
+        if (duplicated) {
+          setStatus('该订单号已存在，请勿重复登记', 'error');
+          return;
+        }
+
+        const data = {
+          orderCode,
+          customerName,
+          remarks,
+          updatedAt: serverTimestamp()
+        };
+
+        if (editingId) {
+          await updateDoc(doc(db, 'order_registers', editingId), data);
+          setStatus('更新成功');
+        } else {
+          data.createdAt = serverTimestamp();
+          await addDoc(ordersRef, data);
+          setStatus('保存成功');
+        }
+
+        resetForm();
+      } catch (err) {
+        setStatus('保存失败：' + err.message, 'error');
+      }
+    });
+
+    resetBtn.addEventListener('click', resetForm);
+    searchKeyword.addEventListener('input', renderTable);
+
+    onSnapshot(query(ordersRef, orderBy('updatedAt', 'desc')), (snapshot) => {
+      allRecords = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderTable();
+    }, (err) => {
+      recordsBody.innerHTML = `<tr><td colspan="6">读取失败：${escapeHtml(err.message)}</td></tr>`;
+    });
+  </script>
+</body>
+</html>
