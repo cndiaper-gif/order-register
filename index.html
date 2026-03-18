@@ -168,7 +168,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 760px;
+      min-width: 860px;
       background: white;
     }
 
@@ -289,6 +289,11 @@
             <input id="searchKeyword" placeholder="搜索订单号 / 客户名称 / 备注" />
           </div>
 
+          <div>
+            <label>&nbsp;</label>
+            <button type="button" class="btn-secondary" id="exportCsvBtn">导出CSV</button>
+          </div>
+
           <div style="margin-left:auto;">
             <label>&nbsp;</label>
             <span class="pill" id="recordCount">0 条</span>
@@ -341,6 +346,7 @@
     const recordsBody = document.getElementById('recordsBody');
     const recordCount = document.getElementById('recordCount');
     const searchKeyword = document.getElementById('searchKeyword');
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
 
     let editingId = null;
     let allRecords = [];
@@ -389,10 +395,10 @@
       setStatus('正在编辑：' + record.orderCode, 'info');
     }
 
-    function renderTable() {
+    function getFilteredRecords() {
       const keyword = (searchKeyword.value || '').trim().toLowerCase();
 
-      const filtered = allRecords.filter(item => {
+      return allRecords.filter(item => {
         if (!keyword) return true;
         return (
           (item.orderCode || '').toLowerCase().includes(keyword) ||
@@ -400,6 +406,10 @@
           (item.remarks || '').toLowerCase().includes(keyword)
         );
       });
+    }
+
+    function renderTable() {
+      const filtered = getFilteredRecords();
 
       recordCount.textContent = `${filtered.length} 条`;
 
@@ -456,6 +466,43 @@
       });
     }
 
+    function exportToCsv() {
+      const filtered = getFilteredRecords();
+
+      if (!filtered.length) {
+        alert('没有可导出的数据');
+        return;
+      }
+
+      const headers = ['订单号', '客户名称', '备注', '登记时间', '更新时间'];
+
+      const rows = filtered.map(item => [
+        item.orderCode || '',
+        item.customerName || '',
+        item.remarks || '',
+        formatTime(item.createdAt),
+        formatTime(item.updatedAt)
+      ]);
+
+      const csvContent = [headers, ...rows]
+        .map(row =>
+          row.map(cell => {
+            const text = String(cell ?? '').replace(/"/g, '""');
+            return `"${text}"`;
+          }).join(',')
+        )
+        .join('\n');
+
+      const blob = new Blob(["\uFEFF" + csvContent], {
+        type: 'text/csv;charset=utf-8;'
+      });
+
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'order-register-export.csv';
+      link.click();
+    }
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
@@ -499,6 +546,7 @@
 
     resetBtn.addEventListener('click', resetForm);
     searchKeyword.addEventListener('input', renderTable);
+    exportCsvBtn.addEventListener('click', exportToCsv);
 
     onSnapshot(query(ordersRef, orderBy('updatedAt', 'desc')), (snapshot) => {
       allRecords = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
