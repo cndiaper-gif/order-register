@@ -1,4 +1,4 @@
-const firebaseConfig = {
+  const firebaseConfig = {
     apiKey: "AIzaSyA5J-aAhj-9r76RntQCnI-ryL2FL_vcr-s",
     authDomain: "order-register-f003c.firebaseapp.com",
     projectId: "order-register-f003c",
